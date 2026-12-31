@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VYREX</title><meta name="description" content="Hi , Im Vyrex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#160d1d;--ink:#f6e9dc;--hot:#ff7043;--cool:#8a6fb3;--soft:color-mix(in srgb,var(--ink) 76%,var(--bg));--line:color-mix(in srgb,var(--ink) 24%,var(--bg))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+a{color:inherit}h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{border-color:var(--ink)}
+.btn.go,button.go{background:var(--hot);border-color:var(--hot);color:var(--bg);font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{isolation:isolate}[hidden]{display:none!important}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main,footer{padding-inline:max(5vw,16px)}
+section>div{max-width:1240px;margin-inline:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:8px 22px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+header b{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header nav{display:flex;gap:22px}header nav a{text-decoration:none;color:var(--soft);padding:10px 0}
+header nav a:hover,header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:3px;text-underline-offset:7px}
+header button{padding:4px 14px}
+header::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:var(--hot);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+@media(max-width:640px){header nav{display:none}}
+#hello::after{content:"_";color:var(--hot);animation:blink 1.1s steps(2,jump-none) infinite}
+@keyframes blink{to{opacity:0}}
+.btn,button{transition:transform .15s,border-color .15s}.btn:hover,header button:hover{transform:translateY(-2px)}.btn:active,button:active{transform:translateY(1px)}
+.card,#links a{transition:transform .18s ease-out,border-color .18s;will-change:transform}#links a:hover{transform:translateY(-5px)}
+
+.word{display:block;width:100%}
+#cover{min-height:100vh;min-height:100svh;padding-block:88px 40px}
+#cover>div{display:flex;flex-direction:column;gap:22px;min-height:calc(100svh - 128px)}
+#cover .word{flex:1;min-height:240px}
+#hello{font-size:clamp(20px,2.6vw,30px);line-height:1.35;font-weight:500;max-width:32em}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+
+#who{min-height:125vh;display:grid;align-items:center}
+#who>div{width:100%}
+#roles li{font-size:clamp(30px,5.4vw,64px);line-height:1.22;font-weight:700;letter-spacing:-.03em}
+#roles span,#lines p span{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(max-width:700px){#who{align-items:end;padding-bottom:12vh}}
+
+#about{padding-block:12vh 30vh}
+#lines p{min-height:62vh;display:flex;align-items:center;font-size:clamp(19px,2.3vw,27px);line-height:1.6}
+#lines p span{max-width:27em}
+#lines p:nth-child(even){justify-content:flex-end}
+
+#work{padding-block:14vh 16vh}
+#work .word{height:clamp(120px,20vw,230px)}
+#worknote{max-width:60ch;color:var(--soft);margin:18px 0 34px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);background:var(--bg);margin-bottom:12px}
+#stats div{padding:18px 20px}#stats b{display:block;font-size:36px;line-height:1.2}#stats span{color:var(--soft);font-size:14px}
+#stats p{grid-column:1/-1;padding:0 20px 16px;color:var(--soft);font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg);text-decoration:none}
+a.card:hover{border-color:var(--hot)}
+.card canvas{display:block;width:100%;height:270px}
+.card div{padding:20px 22px 24px;display:grid;gap:8px;align-content:center}
+.card small{color:var(--soft);font-size:14px}.card h3{font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.card p{color:var(--soft);max-width:56ch}.card em{font-style:normal;color:var(--hot)}
+.card.big{grid-column:1/-1;flex-direction:row}.card.big canvas{width:56%;height:380px}.card.big div{flex:1;padding:30px}.card.big h3{font-size:clamp(28px,3.4vw,42px)}
+@media(max-width:760px){#cards{grid-template-columns:minmax(0,1fr)}.card.big{flex-direction:column}.card.big canvas{width:100%;height:270px}.card.big div{padding:20px 22px 24px}.card.big h3{font-size:28px}}
+
+#why{min-height:115vh;display:grid;align-items:start;padding-top:24vh}
+#why>div{width:100%}
+#why p{font-size:clamp(30px,5vw,60px);line-height:1.2;font-weight:700;letter-spacing:-.03em;max-width:17em;white-space:pre-line}
+
+#contact{min-height:125vh;padding-top:14vh}
+#contact .word{height:clamp(120px,20vw,230px)}
+#links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin-top:28px}
+#links a{display:grid;gap:2px;border:1px solid var(--line);background:var(--bg);padding:16px 20px;text-decoration:none;overflow-wrap:anywhere}
+#links a:hover{border-color:var(--hot)}#links b{font-size:20px}#links span{color:var(--soft);font-size:14px}
+#term{position:fixed;z-index:6;right:max(16px,3vw);bottom:16px;width:min(680px,calc(100% - 32px));height:min(460px,calc(100dvh - 100px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--hot);animation:pop .22s ease-out}
+#term>*{max-width:none;margin:0;width:100%}@keyframes pop{from{transform:translateY(30px);opacity:0}}
+#term.max{inset:0;width:100%;height:100dvh;border-width:0}
+.tb .row{gap:6px;flex-wrap:nowrap}.tb b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tps{white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.tb{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line)}
+#tout{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;font-size:15px;line-height:1.5}
+#tout div{white-space:pre-wrap;overflow-wrap:anywhere}#tout .c{color:var(--soft)}#tout .h{color:var(--hot)}#tout a{color:var(--hot)}#tout pre{margin:6px 0;line-height:1.15;color:var(--hot);overflow-x:auto;touch-action:none}
+#tf{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-top:1px solid var(--line)}#tps{color:var(--hot);font-weight:700}
+#tin{flex:1;font:inherit;font-size:16px;min-height:44px;border:0;background:none;color:var(--ink);outline:0;caret-color:var(--hot)}#tin::placeholder{color:var(--soft)}#tf:focus-within{box-shadow:inset 0 2px var(--hot)}
+@media(max-width:640px){header{gap:10px}header button{padding:4px 11px}}
+footer{padding-block:18px;background:var(--bg);border-top:1px solid var(--line);color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+#ed{position:fixed;inset:0 0 0 auto;width:min(440px,100%);z-index:9;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+#ed>div{padding:14px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#ed>div:last-child{border:0;border-top:1px solid var(--line)}
+#ed h2{font-size:20px;margin-right:auto}
+#ed form{flex:1;overflow-y:auto;padding:18px 20px 40px;display:grid;gap:16px;align-content:start}
+#ed label{display:grid;gap:5px;font-size:14px;color:var(--soft)}
+#ed input,#ed textarea,#ed select{font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--bg));border:1px solid var(--line);padding:9px 11px;width:100%;min-height:44px;border-radius:0}
+#ed option{background:var(--bg);color:var(--ink)}
+#ed textarea{resize:vertical}
+#ed h3{font-size:18px;margin-top:14px;padding-top:18px;border-top:1px solid var(--line)}
+#ed fieldset{border:1px solid var(--line);margin:0;padding:14px;display:grid;gap:12px}
+#ed fieldset .row button{padding:4px 12px;font-size:14px}
+#pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pals button{padding:8px;font-size:14px;border-width:2px}#pals [aria-pressed=true]{outline:2px solid var(--hot);outline-offset:2px}
+#msg{flex-basis:100%;font-size:14px;color:var(--soft);min-height:1.6em}
+</style></head><body>
+<div id="app"><canvas id="sky" aria-hidden="true"></canvas>
+<header><b id="brand">Vyrex</b><nav aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav><button id="tbtn" aria-expanded="false" aria-controls="term" aria-label="Terminal" title="Terminal (` key)">&gt;_</button><button id="snd" aria-pressed="false">Sound off</button><button id="edit" class="go">Edit</button></header>
+<main>
+<section id="cover"><div><h1 class="word" data-w="word"><span class="vh" id="h1">Vyrex</span></h1>
+<div class="foot"><p id="hello" data-clear="">Hey, I'm Vyrex. I make games and mods.</p><div class="row"><a class="btn go" href="#work">See the work</a><a class="btn" href="#contact">Get in touch</a></div></div></div></section>
+<section id="who"><div><h2 class="vh">What I do</h2><ul id="roles"></ul></div></section>
+<section id="about"><div id="lines"></div></section>
+<section id="work"><div><h2 class="word" data-w="workWord"><span class="vh">Work</span></h2><p id="worknote" data-clear=""></p><div id="stats" hidden=""></div><div id="cards"></div></div></section>
+<section id="why"><div><p><span id="motto" data-clear=""></span></p></div></section>
+<section id="contact"><div><h2 class="word" data-w="endWord"><span class="vh">Contact</span></h2><div id="links"></div></div></section>
+</main>
+<footer><span id="copy"></span><span id="sample"></span><a href="#cover">Back to top</a></footer>
+<section id="term" role="dialog" aria-label="Terminal" hidden=""><div class="tb"><b id="ttl">vyrex terminal</b><span class="row"><button id="tmax" type="button" aria-pressed="false">Expand</button><button id="tx" type="button">Close</button></span></div><div id="tout" role="log" aria-live="polite"></div><form id="tf" autocomplete="off"><label for="tin" id="tps">&gt;</label><input id="tin" aria-label="Type a command" placeholder="type help" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="tgo">Run</button></form></section></div>
+<script type="application/json" id="cfg">{"sample":false,"name":"VYREX","word":"VYREX","hello":"Hi , Im Vyrex","pal":"Mono","roles":"Devlopping\nAI","about":"I like software, I mostly code in Python (My favorite language)","workWord":"WORK","worknote":"A VR game, a mod menu and an operating system.","github":"ShyraxDev","projects":[{"t":"Last Life VR","k":"VR game","d":"My virtual reality game.","n":"Created by me","u":"","a":"vr"},{"t":"sleepy-linux","k":"Operating system","d":"A Linux system with its own desktop. The install images are built automatically on GitHub.","n":"In progress","u":"https://github.com/ShyraxDev/sleepy-linux","a":"sleep"},{"t":"Frosted Menu AC","k":"Android mod menu","d":"A frosted take on the open source Android ImGui Mod Menu by reveny.","n":"C++, forked from reveny","u":"https://github.com/ShyraxDev/Frosted-Menu-AC","a":"menu"}],"motto":"Build the game.\nMod the rest.\nSleep later.","endWord":"HELLO","links":"GitHub | https://github.com/ShyraxDev\nAll my links | https://guns.lol/shyrax","sc":{"cover":"tide","who":"orbit","about":"range","work":"drift","why":"city","contact":"fire"}}</script>
+<script>
+{
+const $=i=>document.getElementById(i), RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const EXPORT=!!document.getElementById('cfg'), SHELL=$('app').innerHTML;
+const SERVER=EXPORT&&!!window.SITE_SERVER; /* set by server.py, which answers /api for real */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const safe=u=>/^(https?:\/\/|mailto:|tel:)/i.test(u||'')?u:'';
+
+/* ---------- content ---------- */
+const PAL={
+  Ember:['#160d1d','#f6e9dc','#ff7043','#8a6fb3'],Lagoon:['#06201f','#e8f4ee','#ffc24b','#3f9c94'],Rose:['#1d0a12','#ffe9ec','#ff5c7a','#a05a78'],
+  Cobalt:['#1230c4','#ffffff','#ffe45c','#7f9bff'],Mono:['#0b0b0b','#eeeeee','#ffffff','#777777'],Paper:['#f2efe6','#1c1b18','#c22f16','#8b8778']};
+const DEF={sample:false,name:'Vyrex',word:'VYREX',hello:"Hey, I'm Vyrex. I make games and mods.",pal:'Ember',
+  roles:'Game developer\nVR creator\nModder\nLinux tinkerer',
+  about:"I make games and mods.\n\nLast Life VR is mine.\n\nRight now I'm building sleepy-linux, my own Linux system.",
+  workWord:'WORK',worknote:'A VR game, a mod menu and an operating system.',github:'shyraxdev',
+  projects:[
+   {t:'Last Life VR',k:'VR game',d:'My virtual reality game.',n:'Created by me',u:'',a:'vr'},
+   {t:'sleepy-linux',k:'Operating system',d:'A Linux system with its own desktop. The install images are built automatically on GitHub.',n:'In progress',u:'https://github.com/ShyraxDev/sleepy-linux',a:'sleep'},
+   {t:'Frosted Menu AC',k:'Android mod menu',d:'A frosted take on the open source Android ImGui Mod Menu by reveny.',n:'C++, forked from reveny',u:'https://github.com/ShyraxDev/Frosted-Menu-AC',a:'menu'}],
+  motto:'Build the game.\nMod the rest.\nSleep later.',endWord:'HELLO',
+  links:'GitHub | https://github.com/ShyraxDev\nAll my links | https://guns.lol/shyrax',
+  sc:{cover:'tide',who:'orbit',about:'range',work:'drift',why:'city',contact:'fire'}};
+/* drafts typed over the first sample keep the person's edits and pick up the new details elsewhere */
+const OLD={name:'Robin Vale',word:'ROBIN',hello:"Hi, I'm Robin. I build small, odd, useful software.",roles:'Developer\nToolmaker\nPixel pusher\nNight owl',worknote:'A few things I made and still use.',github:'',motto:'Make it small.\nMake it strange.\nLeave the source open.',links:'Email | mailto:robin@example.com\nGitHub | https://github.com\nWebsite | https://example.com'};
+const upgrade=o=>{for(const k in OLD)if(o[k]===OLD[k])delete o[k];if(/^I like software you can understand in one/.test(o.about))delete o.about;if(o.projects?.every(p=>['Knotwork','Pocket Maze','Slow Scope','Petri','Boxcar'].includes(p.t)))delete o.projects;return o};
+const copy=o=>JSON.parse(JSON.stringify(o));
+let C=copy(DEF);
+
+/* ---------- character grid ---------- */
+const RAMP=[...' .:-=+*#%@'].map(c=>c.charCodeAt(0)), FONT='"IBM Plex Mono",Menlo,Consolas,monospace';
+let P=PAL.Ember, atlases={};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,k)=>{const x=rgb(a),y=rgb(b);return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*k))})`};
+function atlas(w,h){const k=w+'x'+h;if(atlases[k])return atlases[k];
+  const c=document.createElement('canvas');c.width=w*95;c.height=h*24;const g=c.getContext('2d');
+  g.font=`500 ${Math.round(h*.86)}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';
+  for(let q=0;q<24;q++){g.fillStyle=mix(P[0],[P[3],P[1],P[2]][q>>3],.2+.8*(q&7)/7);for(let i=1;i<95;i++)g.fillText(String.fromCharCode(32+i),i*w+w/2,q*h+h/2+1)}
+  return atlases[k]=c}
+class Grid{
+  constructor(cv,cw,ch){this.cv=cv;this.g=cv.getContext('2d',{alpha:false});this.cw=cw;this.ch=ch;this.fit()}
+  fit(){const d=Math.min(devicePixelRatio||1,2),r=this.cv.getBoundingClientRect();if(!r.width)return;
+    this.dw=Math.round(this.cw*d);this.dh=Math.round(this.ch*d);this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.height*d);
+    this.px=this.dw/d;this.py=this.dh/d;this.a=this.dw/this.dh;
+    this.W=Math.ceil(this.cv.width/this.dw);this.H=Math.ceil(this.cv.height/this.dh);const n=this.W*this.H;
+    this.c=new Uint8Array(n);this.q=new Uint8Array(n);this.c2=new Uint8Array(n);this.q2=new Uint8Array(n);this.s={}}
+  clear(){this.c.fill(32)}
+  put(x,y,c,tone,l){if(x<0||y<0||x>=this.W||y>=this.H)return;const i=(y|0)*this.W+(x|0);this.c[i]=c;this.q[i]=tone*8+Math.max(0,Math.min(7,l|0))}
+  sh(x,y,v,tone){if(v<=.08)return;v=Math.min(v,.999);this.put(x,y,RAMP[v*10|0],tone,v*8)}
+  swap(){[this.c,this.c2]=[this.c2,this.c];[this.q,this.q2]=[this.q2,this.q]}
+  flush(){const{g,W,H,dw,dh,c,q}=this,A=atlas(dw,dh);g.fillStyle=P[0];g.fillRect(0,0,this.cv.width,this.cv.height);
+    for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)if(c[i]>32)g.drawImage(A,(c[i]-32)*dw,q[i]*dh,dw,dh,x*dw,y*dh,dw,dh)}
+}
+const hash=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
+  return (hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v};
+const stars=(G,t,n)=>{for(let i=0;i<n;i++){const b=.5+.5*Math.sin(t*(.4+hash(i,3))+i);G.put(hash(i,1)*G.W,hash(i,2)*G.H,b>.8?43:46,1,1+b*3)}if(G===sky&&!RM)shoot(G,t)};
+
+const shoot=(G,t)=>{for(let k=0;k<2;k++){const per=4.5+k*3.1,n=Math.floor(t/per),f=t-n*per;if(f>1.3)continue;const x0=hash(n,k+40)*G.W*.8,y0=hash(n,k+50)*G.H*.3,dx=1.7/G.a*.6;
+  for(let j=0;j<12;j++){const q=f*26-j;if(q>0)G.put(x0+q*dx,y0+q*.55,j?j<4?61:45:42,j<2?1:2,(7-j*.55)*Math.min(1,(1.3-f)*3))}}};
+const txt=(G,x,y,s,tone,l)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')G.put(Math.round(x)+i,Math.round(y),s.charCodeAt(i),tone,l)};
+/* ---------- scenes ---------- */
+const SC={
+ tide(G,t){const{W,H,a}=G;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=x*a;
+   let v=Math.sin(X*.13+t*.35+Math.sin(y*.12+t*.27)*1.5)+Math.sin(X*.06-y*.15+t*.22)+Math.sin(Math.hypot(X-W*a*.8,y-H*.2)*.17-t*.5);
+   v+=rip(x,y,t)*1.6;v=(v+3)/6;const e=Math.max(0,v-.36)*1.05;G.sh(x,y,e,0)}},
+ orbit(G,t){const{W,H,a}=G;stars(G,t,W*H/60);const wide=W*a>H*.95,cx=W*(wide?.68:.5),cy=H*(wide?.5:.32),r=Math.min(H*.3,W*a*(wide?.2:.24)),f=-.38,cs=Math.cos(f),sn=Math.sin(f);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-cx)*a,dy=y-cy,d=dx*dx+dy*dy,u=dx*cs+dy*sn,v=(-dx*sn+dy*cs)/.26,rho=Math.hypot(u,v)/r;
+     const ring=rho>1.4&&rho<2.25&&!(rho>1.78&&rho<1.88);
+     if(d<r*r&&!(ring&&v>0)){const nx=dx/r,ny=dy/r,nz=Math.sqrt(1-nx*nx-ny*ny),lon=Math.atan2(nx,nz)+t*.16,yy=-nx*sn+ny*cs;
+       const L=Math.max(0,-nx*.62-ny*.45+nz*.55),b=noise(lon*2.2+20,yy*9)*.5+noise(lon*5+9,yy*20)*.25;G.c[y*W+x]=32;G.sh(x,y,.1+L*(.5+b*.9),L>.45?2:0)}
+     else if(ring){const sp=Math.atan2(v,u)*3-t*.5,k=.32+.3*Math.sin(rho*34)+.22*Math.sin(sp);const shd=u>0&&d<r*r*3.4&&v<0?.45:1;G.sh(x,y,Math.max(.14,k)*shd,1)}}},
+ range(G,t,p){const{W,H,a}=G;stars(G,t,W*H/80);const mx=W*.7,my=H*(.2+p*.12),mr=Math.min(H*.13,W*a*.16);
+   for(let y=0;y<H*.7;y++)for(let x=0;x<W;x++){const dx=(x-mx)*a,dy=y-my,d=Math.hypot(dx,dy);if(d<mr)G.sh(x,y,.55+.4*noise(x*.16,y*.3)*(1-dy/mr*.4),2);else if(d<mr*1.7)G.sh(x,y,(1.7-d/mr)*.35,0)}
+   const T=[];for(let x=0;x<W;x++){for(let l=0;l<5;l++){const X=(x*a+t*(.25+l*l*.24)+l*97)*(.1-l*.011);T[l]=H*(.47+l*.115)-(noise(X,l*7)*.62+noise(X*2.7,l*5)*.27+noise(X*7,l)*.1)*H*(.3-l*.03)}
+     let top=H;for(let l=0;l<5;l++)top=Math.min(top,T[l]);
+     for(let y=Math.max(0,top|0);y<H;y++){let l=4;while(l>=0&&y<Math.floor(T[l]))l--;if(l<0)continue;const dep=y-Math.floor(T[l]);
+       if(dep<1)G.put(x,y,[45,61,43,42,35][l],l>2?1:l>1?2:0,3+l);else{const v=noise(x*.5+l*30,y*.7);G.c[y*W+x]=32;if(v>.5+dep*.02)G.sh(x,y,.12+l*.045+(v-.5)*.3,0)}}}},
+ drift(G,t){const{W,H}=G;for(let i=0;i<W*H/70;i++){const s=.4+hash(i,5)*1.6;G.put((hash(i,1)*W+t*s*1.5)%W,(hash(i,2)*H+t*s)%H,s>1.6?42:s>1?58:46,s>1.8?2:0,1+s*2)}},
+ city(G,t){const{W,H}=G;stars(G,t,W*H/70);for(let l=0;l<3;l++){const bw=9+l*4,off=t*(.3+l*.5);
+   for(let x=0;x<W;x++){const X=Math.floor(x+off),b=Math.floor(X/bw),m=X-b*bw,h=Math.floor(H*(.62-l*.15)*(.45+.55*hash(b,l+11))),y0=H-h;
+     if(m===(bw>>1)&&hash(b,l+31)>.6)for(let y=y0-3;y<y0;y++)G.put(x,y,y===y0-3&&Math.sin(t*2+b)>0?42:124,y===y0-3?2:0,4+l);
+     for(let y=y0;y<H;y++){G.c[y*W+x]=32;if(y===y0)G.put(x,y,95,l?1:0,2+l*2);else if(m===0||m===bw-1)G.put(x,y,124,0,2+l*2);
+       else if(m%3!==0&&(y-y0)%3===1){const id=hash(b*50+(m/3|0),(y-y0)*7+l),on=id>.55&&hash(id*9999,Math.floor(t*.15+id*20))>.25;G.put(x,y,on?35:46,on?(id>.72?2:1):0,on?3+l*2:1)}}}}},
+ fire(G,t){const{W,H}=G,s=G.s;let F=s.F;if(!F){F=s.F=new Float32Array(W*H);for(let k=0;k<H;k++)burn()}else burn();
+   function burn(){for(let x=0;x<W;x++)F[(H-1)*W+x]=.62+.5*noise(x*.09,(s.n=(s.n||0)+.0011));
+     for(let y=0;y<H-1;y++)for(let x=0;x<W;x++){const r=Math.random(),sx=Math.min(W-1,Math.max(0,x+(r*3|0)-1));F[y*W+x]=Math.max(0,F[(y+1)*W+sx]-Math.random()*3.1/H)}}
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=F[y*W+x];G.sh(x,y,v,v>.8?1:v>.3?2:0)}
+   for(let i=0;i<W/5;i++){const s=2+hash(i,1)*5,y=H-((t*s+hash(i,2)*H)%H);G.put(hash(i,3)*W+Math.sin(t+i)*3,y,hash(i,4)>.5?46:39,2,y/H*8)}},
+ knot(G,t){const{W,H,a}=G,Z=new Float32Array(W*H),R=Math.min(H*.42,W*a*.36);const A=t*.5,B=t*.31,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B);
+   for(let i=0;i<260;i++){const u=i/260*6.2832,q=2+Math.cos(3*u);const px=q*Math.cos(2*u),py=q*Math.sin(2*u),pz=Math.sin(3*u)*1.2;
+     for(let j=0;j<18;j++){const v=j/18*6.2832,n=.5,e=u*2,nx=Math.cos(v)*Math.cos(e),ny=Math.cos(v)*Math.sin(e),nz=Math.sin(v);
+       const f=(x,y,z)=>{const y1=y*ca-z*sa,z1=y*sa+z*ca;return[x*cb+z1*sb,y1,-x*sb+z1*cb]};
+       const p=f(px+nx*n,py+ny*n,pz+nz*n),m=f(nx,ny,nz),k=7/(7+p[2]),X=Math.round(W/2+p[0]*k*R/3.6/a),Y=Math.round(H/2+p[1]*k*R/3.6);
+       if(X<0||Y<0||X>=W||Y>=H||Z[Y*W+X]>=k)continue;Z[Y*W+X]=k;const L=Math.max(0,-m[2]*.6-m[1]*.5-m[0]*.4);G.sh(X,Y,.16+L*.85,L>.62?1:L>.18?2:0)}}},
+ rain(G,t){const{W,H}=G;for(let x=0;x<W;x++)for(let k=0;k<2;k++){const s=7+hash(x,k)*15,n=10+hash(x,k+5)*H*.5,h=(t*s+hash(x,k+9)*H*4)%(H*1.6+n);if(hash(x,k+20)>.62)continue;for(let j=0;j<n;j++){const y=Math.floor(h)-j;if(y>=0&&y<H)G.put(x,y,33+hash(x*7+y,Math.floor(t*3+hash(x,y)*9))*90,j?j<4?2:0:1,j?7*(1-j/n):7)}}},
+ cube(G,t){const{W,H,a}=G,A=t*.45,B=t*.3;for(let s=0;s<3;s++){const R=H*.27*(1-s*.3),V=[];for(let i=0;i<8;i++){let x=i&1?1:-1,y=i&2?1:-1,z=i&4?1:-1;const k=s%2?-1:1;
+     [x,z]=[x*Math.cos(A*k)-z*Math.sin(A*k),x*Math.sin(A*k)+z*Math.cos(A*k)];[y,z]=[y*Math.cos(B+.5)-z*Math.sin(B+.5),y*Math.sin(B+.5)+z*Math.cos(B+.5)];const d=5/(5+z);V.push([W/2+x*R*d/a,H/2+y*R*d,z])}
+   for(let i=0;i<8;i++)for(const b of[1,2,4])if(!(i&b)){const p=V[i],q=V[i|b],n=Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1])*1.5)|0;for(let j=0;j<=n;j++){const k=j/n,z=p[2]+(q[2]-p[2])*k;G.sh(Math.round(p[0]+(q[0]-p[0])*k),Math.round(p[1]+(q[1]-p[1])*k),.62-z*.22,[2,1,0][s])}}}},
+ maze(G,t){const{W,H,a}=G;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const w=Math.sin(Math.hypot((x-W/2)*a,y-H/2)*.55-t*1.3),e=Math.floor(t*.12+hash(x,y)*9),up=hash(x+e*13,y)>.5;G.put(x,y,up?47:92,w>.72?2:w>.2?1:0,w>.72?7:w>.2?3:2)}},
+ scope(G,t){const{W,H}=G;for(let x=0;x<W;x++){if(x%6===0)for(let y=0;y<H;y+=3)G.put(x,y,46,0,2);for(let k=2;k>=0;k--){const env=Math.sin(x/W*3.1416),f=y=>H/2+env*H*.4*Math.sin(x*(.09+k*.045)+t*(1.2+k*.5)+k)*Math.cos(x*.03-t*.4+k);const y0=f(),y1=y0+1;for(let y=y0;y<y1;y++)G.put(x,Math.round(y),[64,43,45][k],[2,1,0][k],7-k)}}},
+ life(G,t){const{W,H,s}=G,n=W*H;if(!s.L||t-s.b>45||t<s.b){s.L=new Uint8Array(n).map(()=>Math.random()<.3?1:0);s.A=new Uint8Array(n);s.b=t;s.k=0}
+   if(++s.k%2===0){const N=new Uint8Array(n);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let c=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(i||j)c+=s.L[((y+j+H)%H)*W+(x+i+W)%W];const q=y*W+x;N[q]=c===3||(c===2&&s.L[q])?1:0;s.A[q]=N[q]?0:Math.min(20,s.A[q]+1)}s.L=N}
+   for(let i=0;i<n;i++){if(s.L[i])G.put(i%W,i/W|0,64,2,7);else if(s.A[i]<9&&s.A[i]>0)G.put(i%W,i/W|0,s.A[i]<3?42:s.A[i]<6?58:46,0,8-s.A[i])}},
+ vr(G,t){const{W,H,a}=G,R=Math.min(H*.42,W*a*.33),yaw=Math.sin(t*.7),bob=Math.sin(t*1.3)*.05;stars(G,t,W*H/45);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=(x-W/2)*a/R-yaw*.16,Y=(y-H*.56)/R-bob,st=Math.hypot(X/1.3,(Y+.1)/.98);
+     if(Y<-.2&&Math.abs(st-1)<.09)G.sh(x,y,.5+.2*Math.sin(X*4),0);
+     const qx=Math.abs(X)-.92,qy=Math.abs(Y)-.28,d=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-.38;if(d>0||(Math.abs(X)<.2&&Y>.42))continue;
+     G.c[y*W+x]=32;const lx=Math.min(Math.hypot(X-.5-yaw*.1,Y),Math.hypot(X+.5-yaw*.1,Y));
+     if(d>-.09)G.sh(x,y,.9-Y*.15,1);else if(lx<.31)G.sh(x,y,.62+.36*Math.sin(lx*24-t*4),2);else if(lx<.38)G.sh(x,y,.75,1);else{const sw=Math.max(0,1-Math.abs(X-Y*.4-((t*.9)%4-2))*4);G.sh(x,y,.24+sw*.6,sw>.3?1:0)}}},
+ sleep(G,t){const{W,H,a}=G;stars(G,t,W*H/40);const cx=W*.34,cy=H*.56+Math.sin(t*.8)*.8,R=Math.min(H*.36,W*a*.24);
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=(x-cx)*a/R,Y=(y-cy)/R;if(X*X+Y*Y<1&&Math.hypot(X-.5,Y+.28)>.86)G.sh(x,y,.5+.35*noise(x*.3,y*.5)-X*.22,2)}
+   for(let i=0;i<4;i++){const f=(t*.13+i/4)%1,n=2+Math.floor(f*4),x=Math.round(W*.46+f*W*.36+Math.sin(t+i*2)*2),y=Math.round(H*.62-f*H*.6),l=f<.12?f*58:f>.8?(1-f)*35:7,w=n*2;
+     for(let k=0;k<=w;k++){G.put(x+k,y,90,1,l);G.put(x+k,y+n,90,1,l);G.put(x+w-k,y+Math.round(k/2),90,1,l)}}},
+ menu(G,t){const{W,H}=G;for(let i=0;i<W*H/22;i++){const s=1+hash(i,5)*2.4;G.put((hash(i,1)*W+Math.sin(t*.7+i)*2+W)%W,(hash(i,2)*H+t*s)%H,s>2.6?42:s>1.8?43:46,0,1+s*2)}
+   const w=Math.min(38,W-4),L=['Frost','Glow','Scale','Speed','Gravity'],h=L.length*2+4,x0=(W-w)/2|0,y0=(H-h)/2|0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=x===0||x===w-1,v=y===0||y===h-1||y===2;G.put(x0+x,y0+y,e&&v?43:v?45:e?124:32,1,4)}
+   txt(G,x0+2,y0+1,'FROSTED MENU',2,7);txt(G,x0+w-4,y0+1,'x',1,5);
+   L.forEach((s,i)=>{const y=y0+3+i*2,act=Math.floor(t*.7)%L.length===i;txt(G,x0+2,y,act?'>':' ',2,7);txt(G,x0+4,y,s,1,act?7:4);
+     if(i<2){const on=hash(i,Math.floor(t*.35+i*.5))>.35;txt(G,x0+w-7,y,on?'[##]':'[  ]',on?2:0,on?7:5)}
+     else{const n=w-17,v=(.5+.45*Math.sin(t*(.5+i*.17)+i))*n;for(let k=0;k<n;k++)G.put(x0+14+k,y,k<v?35:45,k<v?2:0,k<v?6:3)}})}
+};
+const NAMES={tide:'Tide',orbit:'Ringed planet',range:'Mountains',drift:'Drifting dust',city:'Night city',fire:'Fire',knot:'Knot',rain:'Character rain',cube:'Nested cubes',maze:'Maze',scope:'Oscilloscope',life:'Game of Life',vr:'VR headset',sleep:'Sleepy moon',menu:'Mod menu'};
+
+/* pointer ripples */
+let drops=[],lastDrop=0,now=0,mark=[-1,-1];
+const rip=(x,y,t)=>{let v=0;for(const d of drops){const r=Math.hypot((x-d.x)*sky.a,y-d.y),g=(t-d.t)*13,k=r-g;if(k>-7&&k<3)v+=Math.sin(k*.9)*Math.max(0,1-(t-d.t)/2.4)*.8*(1-Math.abs(k+2)/5.01)}return v};
+addEventListener('pointermove',e=>{if(RM)return;const x=e.clientX/sky.px,y=e.clientY/sky.py;if(now-lastDrop>.16&&Math.hypot(x-mark[0],y-mark[1])>4){drops.push({x,y,t:now});drops=drops.slice(-7);lastDrop=now;mark=[x,y]}});
+
+/* click bursts and pointer sparks */
+let bits=[];
+const spark=(x,y,n,f)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,s=f*(.35+Math.random());bits.push({x,y,vx:Math.cos(a)*s/sky.a,vy:Math.sin(a)*s,t:now,l:.5+Math.random()*.8,c:33+(Math.random()*90|0),q:Math.random()>.45?2:1})}bits=bits.slice(-320)};
+addEventListener('pointerdown',e=>{if(RM||e.target.closest?.('#ed,#term'))return;const x=e.clientX/sky.px,y=e.clientY/sky.py;drops.push({x,y,t:now});spark(x,y,60,15)});
+addEventListener('pointermove',e=>{if(!RM&&Math.random()<.4)spark(e.clientX/sky.px,e.clientY/sky.py,1,3)});
+function drawBits(G,t){bits=bits.filter(b=>t-b.t<b.l);for(const b of bits){const k=t-b.t;G.put(b.x+b.vx*k,b.y+b.vy*k+k*k*7,b.c,b.q,7.9*(1-k/b.l))}}
+
+/* text that decodes, cards that rise and tilt */
+const busy=new WeakMap();
+function decode(el){if(RM||!$('ed')?.hidden&&$('ed'))return;const full=busy.get(el)?.full??el.textContent,t0=performance.now(),len=350+Math.min(700,full.length*14),job={full};busy.set(el,job);
+  (function go(){if(busy.get(el)!==job)return;const k=(performance.now()-t0)/len;if(k>=1){el.textContent=full;busy.delete(el);return}
+    el.textContent=[...full].map((c,i)=>/[a-z0-9]/i.test(c)&&i/full.length>k*1.25-.25*Math.random()?String.fromCharCode(97+Math.random()*26|0):c).join('');requestAnimationFrame(go)})()}
+const seen=RM?null:new IntersectionObserver(E=>E.forEach(e=>{const el=e.target;if(!e.isIntersecting){el._in=0;return}if(el._in)return;el._in=1;if(!$('ed')||$('ed').hidden){
+  if(el.matches('.card,#links a')){if(!el._up){el._up=1;el.animate([{opacity:0,translate:'0 60px'},{opacity:1,translate:'0 0'}],{duration:700,delay:[...el.parentNode.children].indexOf(el)%3*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}const h=el.querySelector('h3,b');if(h)decode(h)}
+  else{if(el.closest('#roles'))el.parentNode.animate([{translate:'-50px 0'},{translate:'0 0'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});decode(el)}}}),{threshold:.15});
+const watch=()=>{if(!seen)return;seen.disconnect();document.querySelectorAll('#hello,#roles span,#lines span,#worknote,#motto,.card,#links a').forEach(e=>{e._in=0;seen.observe(e)})};
+if(!RM&&matchMedia('(hover:hover)').matches){$('cards').addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateX(${-y*6}deg) rotateY(${x*6}deg)`});
+  $('cards').addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''})}
+
+/* ---------- big words ---------- */
+const masks={};
+function mask(txt,cols,rows,px,py){const k=[txt,cols,rows,px].join('|');if(masks[k])return masks[k];if(Object.keys(masks).length>40)for(const i in masks)delete masks[i];
+  const w=cols*px,h=rows*py,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
+  let ln=[txt];if(txt.length>4&&w/h<txt.length*.36){const s=txt.indexOf(' '),m=s>0?s:Math.ceil(txt.length/2);ln=[txt.slice(0,m).trim(),txt.slice(m).trim()]}
+  g.font=`900 100px "Arial Black",Arial,${FONT}`;const big=Math.max(...ln.map(s=>g.measureText(s).width),1),fs=Math.min(w*.98/big*100,h/ln.length*1.18);
+  g.font=`900 ${fs}px "Arial Black",Arial,${FONT}`;g.textBaseline='alphabetic';g.fillStyle='#fff';ln.forEach((s,i)=>g.fillText(s,0,h/2+fs*(.36+(i-(ln.length-1)/2)*.86)));
+  const D=g.getImageData(0,0,c.width,c.height).data,M=new Float32Array(cols*rows);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let s=0;for(let j=0;j<4;j++)for(let i=0;i<3;i++){const X=Math.min(c.width-1,(x+(i+.5)/3)*px|0),Y=Math.min(c.height-1,(y+(j+.5)/4)*py|0);s+=D[(Y*c.width+X)*4+3]}M[y*cols+x]=s/3060}
+  return masks[k]=M}
+function drawWord(G,el,t){const r=el.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight*.94){el._x=0;return}const txt=(C[el.dataset.w]||'').toUpperCase();if(!txt)return;
+  if(el._x!==txt){el._x=txt;el._t=t}const age=RM?99:t-el._t,gl=!RM&&age>3&&(t%4.7)<.3,cols=Math.floor(r.width/G.px),rows=Math.floor(r.height/G.py),M=mask(txt,cols,rows,G.px,G.py),x0=Math.round(r.left/G.px),y0=Math.round(r.top/G.py),on=(x,y)=>x>=0&&y>=0&&x<cols&&y<rows?M[y*cols+x]:0;
+  for(let y=-1;y<=rows;y++){const slip=gl&&hash(y>>1,Math.floor(t*16))>.66?Math.round((hash(y>>1,Math.floor(t*16)+9)-.5)*16):0;for(let x=-2;x<=cols+1;x++){const d=rip(x+x0,y+y0,t)*3+slip,m=on(Math.round(x+d),Math.round(y+d*.3));
+    if(m>.25&&age<2){const at=x/cols*.75+hash(x,y+70)*.55;if(age<at){if(hash(x,y+Math.floor(t*20))>.93)G.put(x+x0,y+y0,46,0,5);continue}if(age<at+.4){G.put(x+x0,y+y0,33+hash(x+Math.floor(t*24),y)*90,2,4+(age-at)*8);continue}}
+    if(m>.25){const w=Math.sin((x*G.a+y)*.16-t*.9)*.5+noise(x*.12,y*.2+t*.3)*.7;G.sh(x+x0,y+y0,Math.min(.99,.62+w*.4)*(m<.6?.7:1),slip?2:w>.42?2:1)}
+    else if(on(x-1,y)+on(x+1,y)+on(x-2,y)+on(x+2,y)+on(x,y-1)+on(x,y+1)>.3)G.put(x+x0,y+y0,32,0,0)}}}
+
+/* ---------- render page ---------- */
+let sky,cards=[],words=[],secs=[],clears=[];
+const span=s=>`<span data-clear>${esc(s)}</span>`;
+const OV={};
+function applyPal(){P=PAL[OV.pal||C.pal]||PAL.Ember;atlases={};const r=document.documentElement.style;['--bg','--ink','--hot','--cool'].forEach((k,i)=>r.setProperty(k,P[i]));r.colorScheme=C.pal==='Paper'||C.pal==='Cobalt'&&0?'light':'dark'}
+function render(){
+  ['hello','worknote','motto'].forEach(i=>busy.delete($(i)));
+  applyPal();$('brand').textContent=C.name;$('h1').textContent=C.name;$('hello').textContent=C.hello;if(EXPORT)document.title=C.name;
+  $('roles').innerHTML=C.roles.split('\n').filter(s=>s.trim()).map(s=>`<li>${span(s)}</li>`).join('');
+  $('lines').innerHTML=C.about.split(/\n\s*\n/).filter(s=>s.trim()).map(s=>`<p>${span(s)}</p>`).join('');
+  $('worknote').textContent=C.worknote;$('motto').textContent=C.motto;
+  $('cards').innerHTML=C.projects.map((p,i)=>{const u=safe(p.u),T=u?'a':'article';return`<${T} class="card${i?'':' big'}"${u?` href="${esc(u)}" target="_blank" rel="noopener"`:''}><canvas data-a="${esc(p.a)}" aria-hidden="true"></canvas><div><small>${esc(p.k)}</small><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><em>${esc(p.n)}</em></div></${T}>`}).join('');
+  $('links').innerHTML=C.links.split('\n').map(l=>{const i=l.indexOf('|');return i<0?['','']:[l.slice(0,i).trim(),l.slice(i+1).trim()]}).filter(l=>safe(l[1])).map(([a,u])=>`<a href="${esc(u)}"${/^http/i.test(u)?' target="_blank" rel="noopener"':''}><b>${esc(a)}</b><span>${esc(u.replace(/^(https?:\/\/|mailto:|tel:)/i,''))}</span></a>`).join('');
+  $('copy').textContent=`© ${new Date().getFullYear()} ${C.name}`;$('sample').textContent=C.sample?'Sample details':'';
+  cards=[...document.querySelectorAll('.card canvas')].map(c=>new Grid(c,8,14));
+  words=[...document.querySelectorAll('.word')];secs=[...document.querySelectorAll('main>section')];clears=[...document.querySelectorAll('main [data-clear]')];stats();watch();kick()}
+let ghFor=null,ghT;
+function stats(){const u=C.github.trim().replace(/^.*github\.com\//i,'').replace(/^@|\/.*$/g,''),b=$('stats');b.hidden=!u;if(!u){ghFor=null;return}if(u===ghFor)return;ghFor=u;
+  const L=['Stars','Forks','Followers','Public repos'],show=(v,n)=>b.innerHTML=L.map((l,i)=>`<div><b>${v?esc(v[i].toLocaleString()):'–'}</b><span>${l}</span></div>`).join('')+(n?`<p>${esc(n)}</p>`:'');
+  if(!EXPORT){show(null,`Counts for ${u} load live on the site you download.`);return}
+  show(null);const key='gh:'+u;let c=null;try{c=JSON.parse(sessionStorage.getItem(key))}catch{}if(c){show(c);return}
+  const api='https://api.github.com/users/'+encodeURIComponent(u),j=r=>{if(!r.ok)throw 0;return r.json()};
+  (SERVER?fetch('/api/github').then(j).then(g=>[g.stars,g.forks,g.followers,g.public_repos]):Promise.all([fetch(api).then(j),fetch(api+'/repos?per_page=100').then(j)]).then(([a,r])=>{const s=k=>r.reduce((n,o)=>n+(o.fork?0:o[k]),0),v=[s('stargazers_count'),s('forks_count'),a.followers,a.public_repos];return v})).then(v=>{show(v);try{sessionStorage.setItem(key,JSON.stringify(v))}catch{}}).catch(()=>{show(null,'GitHub counts are unavailable right now.')})}
+
+/* ---------- frame loop ---------- */
+function where(){const c=innerHeight/2,R=secs.map(s=>s.getBoundingClientRect());let i=R.findIndex(r=>r.bottom>c);if(i<0)i=secs.length-1;
+  const z=innerHeight*.3,name=k=>OV.scene||C.sc[secs[k].id],p=k=>Math.max(0,Math.min(1,(c-R[k].top)/R[k].height));
+  let j=i,m=0;if(i<secs.length-1&&R[i].bottom-c<z){j=i+1;m=.5-(R[i].bottom-c)/z/2}else if(i>0&&c-R[i].top<z){j=i-1;m=.5-(c-R[i].top)/z/2}
+  return{i,a:name(i),b:name(j),pa:p(i),pb:p(j),m:name(i)===name(j)?0:m}}
+let cur=-1;
+function frame(t){now=t;drops=drops.filter(d=>t-d.t<2.4);const w=where(),G=sky;G.clear();(SC[w.a]||SC.drift)(G,t,w.pa);
+  if(w.m>0){G.swap();G.clear();(SC[w.b]||SC.drift)(G,t,w.pb);G.swap();for(let y=0,k=0;y<G.H;y++)for(let x=0;x<G.W;x++,k++)if(hash(x>>1,y)<w.m){G.c[k]=G.c2[k];G.q[k]=G.q2[k]}}
+  for(const el of clears)for(const r of el.getClientRects()){if(r.bottom<0||r.top>innerHeight)continue;const a=Math.max(0,Math.floor(r.left/G.px)-2),b=Math.min(G.W,Math.ceil(r.right/G.px)+2),d=Math.min(G.H,Math.ceil(r.bottom/G.py)+1);for(let y=Math.max(0,Math.floor(r.top/G.py)-1);y<d;y++)G.c.fill(32,y*G.W+a,y*G.W+b)}
+  for(const el of words)drawWord(G,el,t);drawBits(G,t);G.flush();document.documentElement.style.setProperty('--p',Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
+  if(w.i!==cur){cur=w.i;document.querySelectorAll('header nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+secs[cur].id))}}
+function drawCards(t){for(const G of cards){const dt=Math.min(.2,t-(G.l??t));G.l=t;G.t=(G.t??t)+dt*(G.cv.closest('.card').matches(':hover')?2.8:1);const r=G.cv.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!G.W)continue;G.clear();(SC[G.cv.dataset.a]||SC.knot)(G,G.t,.5);G.flush()}}
+let last=0,n=0,queued=false;
+const kick=()=>{if(!queued&&sky){queued=true;requestAnimationFrame(()=>{queued=false;frame(RM?8:now||.1);drawCards(RM?8:now||.1)})}};
+function loop(ms){requestAnimationFrame(loop);if(ms-last<31)return;last=ms;frame(ms/1000);if(++n%2)drawCards(ms/1000)}
+let rz;const refit=()=>{clearTimeout(rz);rz=setTimeout(()=>{sky.cw=innerWidth<640?7:9;sky.ch=innerWidth<640?13:16;sky.fit();cards.forEach(g=>g.fit());kick()},80)};
+
+/* ---------- sound: a slow generative pad, made in the browser ---------- */
+let ac,out,tm,step=0;
+const CH=[[0,7,12,16],[-3,4,12,16],[-7,5,9,12],[-5,2,7,14]],HZ=s=>196*2**(s/12);
+function note(f,at,len,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+len*.35);g.gain.linearRampToValueAtTime(0,at+len);o.connect(g).connect(out);o.start(at);o.stop(at+len)}
+function bar(){const c=CH[(step>>1)%4],t=ac.currentTime+.05;if(step%2===0)c.forEach((s,i)=>note(HZ(s-12)*(1+i*.0012),t,9.5,.05,'triangle'));for(let i=0;i<4;i++)if(Math.random()<.6)note(HZ(c[Math.random()*4|0]+12),t+i,1.4,.035,'sine');step++}
+$('snd').onclick=async()=>{const on=$('snd').getAttribute('aria-pressed')!=='true';try{if(!ac){ac=new AudioContext();out=ac.createBiquadFilter();out.type='lowpass';out.frequency.value=1300;const d=ac.createDelay(1),fb=ac.createGain(),v=ac.createGain();d.delayTime.value=.42;fb.gain.value=.42;v.gain.value=.8;out.connect(v);out.connect(d);d.connect(fb).connect(d);d.connect(v);v.connect(ac.destination)}
+  clearInterval(tm);if(on){await ac.resume();bar();tm=setInterval(bar,4000)}else await ac.suspend();$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Sound on':'Sound off'}catch{$('snd').textContent='No sound'}};
+
+/* ---------- terminal ---------- */
+const TO=$('tout'),TI=$('tin');let past=[],pi=0,game=null;
+let SINK=null,CAP=null;
+const line=(t,c)=>{t=String(t);if(SINK){SINK.push(t);return}if(CAP){CAP.push(t);return}return show(t,c)};
+const show=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;TO.append(d);TO.scrollTop=1e9;return d};
+const link=(t,u)=>{if(SINK||CAP)return line((t?t+'  ':'')+u);const d=line(t+(t?'  ':''));if(safe(u)){const a=document.createElement('a');a.href=u;a.textContent=u.replace(/^(https?:\/\/|mailto:)/,'');if(/^http/i.test(u)){a.target='_blank';a.rel='noopener'}d.append(a)}TO.scrollTop=1e9};
+const low=o=>Object.keys(o).map(k=>k.toLowerCase());
+const SECT={top:'cover',home:'cover',about:'about',work:'work',contact:'contact'};
+const linksOf=()=>C.links.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(l=>safe(l[1]));
+const CMD={
+ help:['','list the commands',()=>{line('This site','h');Object.entries(CMD).forEach(([k,[a,d]])=>line((k+' '+a).padEnd(17)+d));line('\nLinux','h');line(Object.keys(SH).sort().join('  '));line('\nPackages','h');line('pacman -Ss            see what you can install\nsudo pacman -S cowsay add one');line('\nAPI','h');line('curl /api        list the endpoints\ncurl /api/projects | jq .[0].name');line('\nPipes, >, >>, &&, ||, ; and $VARS all work. man and a name explains one.\nTab completes, up and down recall, Ctrl+C stops, Ctrl+L clears, Esc closes.','c')}],
+ whoami:['','who is this?',()=>{line(C.name,'h');line(C.hello);line(C.roles.split('\n').filter(Boolean).join(', '),'c')}],
+ about:['','the longer version',()=>line(C.about)],
+ projects:['','list the work',()=>{C.projects.forEach((p,i)=>line(`${i+1}  ${p.t}  (${p.k})`));line('Type open and a number for one of them.','c')}],
+ open:['<number>','details of a project',a=>{const q=a.join(' ').toLowerCase(),p=C.projects[+q-1]||(q&&C.projects.find(p=>p.t.toLowerCase().includes(q)));if(!p)return line('No such project. Type projects to see the list.','h');line(p.t,'h');line(p.d);if(p.n)line(p.n,'c');safe(p.u)?link('Link:',p.u):line('No public link yet.','c')}],
+ links:['','where to find me',()=>linksOf().forEach(([a,u])=>link(a,u))],
+ goto:['<section>','top, about, work, contact',a=>{const t=SECT[a[0]];if(!t)return line('Try: goto '+['top','about','work','contact'].join(', goto '),'h');$(t).scrollIntoView();line('Going to '+a[0])}],
+ theme:['<name>','change the colors',a=>{const k=Object.keys(PAL).find(k=>k.toLowerCase()===a[0]);if(!k&&a[0]!=='reset')return line('Themes: '+low(PAL).join(', ')+', reset');if(k)OV.pal=k;else delete OV.pal;applyPal();kick();line(k?'Theme set to '+k.toLowerCase():'Theme reset')}],
+ scene:['<name>','change the background',a=>{if(a[0]==='reset'){delete OV.scene;kick();return line('Scenes back to normal')}if(!Object.hasOwn(NAMES,a[0]||''))return line('Scenes: '+Object.keys(NAMES).join(', ')+', reset');OV.scene=a[0];kick();line('Now showing '+NAMES[a[0]].toLowerCase())}],
+ snake:['','play a round',()=>snake()],
+ burst:['','set off some characters',()=>{if(RM)return line('Motion is turned off on your device.');for(let i=0;i<5;i++)setTimeout(()=>{const x=Math.random()*sky.W,y=Math.random()*sky.H*.7;drops.push({x,y,t:now});spark(x,y,60,16)},i*140);line('Boom.')}],
+ sound:['','music on or off',()=>{$('snd').click();line('Toggled the music')}],
+ date:['','your local time',()=>line(new Date().toLocaleString())],
+ echo:['<text>','say it back',(a,raw)=>line(raw)],
+ clear:['','wipe the screen',()=>TO.replaceChildren()],
+ exit:['','close the terminal',()=>shutT()]};
+
+/* a small in-memory Linux: nothing here touches the visitor's computer */
+const dir=o=>Object.assign(Object.create(null),o), isD=n=>n!==null&&typeof n==='object', HOME='/home/guest', T0=Date.now();
+let cwd=HOME,old=HOME,ENV=dir({USER:'guest',HOME,SHELL:'/bin/bash',HOSTNAME:'sleepy',TERM:'characters'}),FS=null,fsKey='',code=0,stop=false,depth=0;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9.]+/g,'-').replace(/^-|-$/g,'')||'project';
+const up=()=>{const m=Math.floor((Date.now()-T0)/1000);return m<60?m+' seconds':Math.floor(m/60)+' minutes'};
+const OS=()=>`NAME="sleepy arch"\nPRETTY_NAME="sleepy arch (simulated in your browser)"\nID=sleepy\nID_LIKE=arch\nBUILD_ID=rolling\nHOME_URL="${linksOf()[0]?.[1]||''}"`;
+function seed(){const k=JSON.stringify([C.name,C.hello,C.roles,C.about,C.projects,C.links]);if(k===fsKey)return;fsKey=k;
+  FS??=dir({bin:dir(),etc:dir({hostname:'sleepy',passwd:'root:x:0:0:root:/root:/bin/bash\nguest:x:1000:1000:guest:/home/guest:/bin/bash',motd:'I use Arch, by the way. (In a web page.)','arch-release':'','pacman.conf':'[options]\nColor\nILoveCandy\nParallelDownloads = 5\n\n[core]\n[extra]'}),home:dir({guest:dir()}),proc:dir({version:'sleepy-arch rolling (javascript)'}),tmp:dir(),var:dir({log:dir({'pacman.log':'[ALPM] installed base\n[ALPM] installed linux'})})});
+  for(const c of[...Object.keys(SH),...Object.keys(CMD)])FS.bin[c]='(built in)';FS.etc['os-release']=OS();
+  const g=FS.home.guest;g['README.txt']=`Welcome to ${C.name}'s shell.\nLook in projects, or try: cat about.txt`;g['about.txt']=[C.hello,C.about,C.roles].join('\n\n');g['links.txt']=linksOf().map(l=>l.join('  ')).join('\n');
+  g.projects=dir();C.projects.forEach(p=>g.projects[slug(p.t)+'.md']=`# ${p.t}\n${p.k}\n\n${p.d}\n${p.n}${safe(p.u)?'\n'+p.u:''}`);
+  g['demo.sh']='# run me with: sh demo.sh\necho "Projects on this site:"\nls projects | sort\ncurl -s /api/projects | jq .[].name\ntheme rose\nsleep 1\ntheme reset'}
+const abs=q=>{q=q.replace(/^~(?=\/|$)/,HOME);const o=[];for(const x of(q[0]==='/'?q:cwd+'/'+q).split('/'))if(x==='..')o.pop();else if(x&&x!=='.')o.push(x);return'/'+o.join('/')};
+const node=q=>{let n=FS;for(const x of abs(q).split('/').filter(Boolean)){if(!isD(n)||!(x in n))return;n=n[x]}return n};
+const split=q=>{const a=abs(q),i=a.lastIndexOf('/');return[a.slice(0,i)||'/',a.slice(i+1)]};
+class E extends Error{}
+const die=m=>{throw new E(m)};
+const canW=q=>{const a=abs(q);return a.startsWith(HOME+'/')||a.startsWith('/tmp/')};
+const write=(q,v,add)=>{const[d,n]=split(q),D=node(d);if(!isD(D)||!n)die(`${q}: No such file or directory`);if(!canW(q))die(`${q}: Permission denied`);if(isD(D[n])&&!isD(v))die(`${q}: Is a directory`);if(!isD(v)){v=add&&D[n]?D[n]+'\n'+v:v;if(v.length>2e5)die('No space left on device')}D[n]=v};
+const read=q=>{const n=node(q);if(n===undefined)die(`${q}: No such file or directory`);if(isD(n))die(`${q}: Is a directory`);return n};
+const flags=a=>{const f=new Set,r=[];for(const x of a)/^-[a-zA-Z]+$/.test(x)?[...x.slice(1)].forEach(c=>f.add(c)):r.push(x);return[f,r]};
+const input=(r,i)=>r.length?r.map(read).join('\n'):i??die('needs a file or piped input');
+const count=(a,d)=>{let n=d;const r=[];for(let i=0;i<a.length;i++){if(a[i]==='-n')n=+a[++i];else if(/^-\d+$/.test(a[i]))n=-a[i];else r.push(a[i])}return[Number.isFinite(n)?Math.max(0,n):d,r]};
+const glob=p=>new RegExp('^'+p.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$');
+const clone=n=>isD(n)?dir(Object.fromEntries(Object.entries(n).map(([k,v])=>[k,clone(v)]))):n;
+const walk=(n,q,f)=>{f(q,n);if(isD(n))for(const k of Object.keys(n).sort())walk(n[k],(q==='/'?'':q)+'/'+k,f)};
+const nap=async ms=>{const t=Date.now()+ms;while(Date.now()<t&&!stop)await new Promise(r=>setTimeout(r,Math.min(60,t-Date.now()+1)))};
+
+/* ---------- the API: same data for curl, the page and window.vyrex ---------- */
+const proj=(p,i)=>({id:i+1,name:p.t,kind:p.k,description:p.d,highlight:p.n,url:safe(p.u)||null});
+const API={
+ 'GET /api':['this list',()=>Object.entries(API).map(([k,v])=>({endpoint:k,about:v[0]}))],
+ 'GET /api/profile':['name, greeting, roles',()=>({name:C.name,greeting:C.hello,roles:C.roles.split('\n').filter(Boolean),about:C.about})],
+ 'GET /api/projects':['all projects, or add /1',id=>{const L=C.projects.map(proj);return id===undefined?L:L[id-1]}],
+ 'GET /api/links':['contact links',()=>linksOf().map(([label,url])=>({label,url}))],
+ 'GET /api/themes':['color themes',()=>low(PAL)],
+ 'GET /api/scenes':['background scenes',()=>Object.keys(NAMES)],
+ 'GET /api/status':['what the page is showing',()=>({section:secs[Math.max(0,cur)]?.id,theme:(OV.pal||C.pal).toLowerCase(),scene:OV.scene||C.sc[secs[Math.max(0,cur)]?.id],uptime:up()})],
+ 'GET /api/github':['live GitHub counts',async()=>{const u=C.github.trim();if(!u)return;if(!EXPORT)throw Error('GitHub can only be reached from the downloaded site');const r=await fetch('https://api.github.com/users/'+encodeURIComponent(u));if(!r.ok)throw Error('GitHub answered '+r.status);const j=await r.json();return{user:j.login,followers:j.followers,public_repos:j.public_repos,url:j.html_url}}],
+ 'POST /api/theme':['-d cobalt, or reset',b=>{const k=Object.keys(PAL).find(k=>k.toLowerCase()===b);if(!k&&b!=='reset')return;if(k)OV.pal=k;else delete OV.pal;applyPal();kick();return{theme:(OV.pal||C.pal).toLowerCase()}}],
+ 'POST /api/scene':['-d fire, or reset',b=>{if(b==='reset')delete OV.scene;else if(Object.hasOwn(NAMES,b))OV.scene=b;else return;kick();return{scene:OV.scene||'default'}}],
+ 'POST /api/burst':['set off characters',()=>{if(!RM)spark(sky.W/2,sky.H/3,80,17);return{burst:!RM}}]};
+if(SERVER)API['GET /api/views']=['page views so far',()=>{}];
+async function api(path,{method='GET',body=''}={}){const q=String(path).replace(/^https?:\/\/[^/]+/,'').replace(/[?#].*$/,'').replace(/\/+$/,'').replace(/^(?!\/)/,'/'),m=method.toUpperCase();let k=m+' '+q,arg=m==='POST'?String(body).trim().toLowerCase().replace(/^["']|["']$/g,''):undefined;
+  if(SERVER&&m==='GET'&&!['/api','/api/status','/api/themes','/api/scenes'].includes(q))try{const x=await fetch(q);return{status:x.status,body:await x.json()}}catch{return{status:503,body:{error:'the server did not answer'}}}
+  const id=q.match(/^\/api\/projects\/(\d+)$/);if(id&&m==='GET'){k='GET /api/projects';arg=+id[1]}
+  if(!Object.hasOwn(API,k)){const other=Object.keys(API).some(x=>x.endsWith(' '+q));return{status:other?405:404,body:{error:other?'method not allowed':'not found',try:'/api'}}}
+  try{const b=await API[k][1](arg);return b===undefined?{status:m==='POST'?400:404,body:{error:m==='POST'?'unknown value':'not found'}}:{status:200,body:b}}catch(e){return{status:503,body:{error:e.message}}}}
+
+const MAN={ls:'[-la] [path]  list files',cd:'[path]  change folder',pwd:'show the current folder',cat:'<file>  print a file',head:'[-n 10] [file]  first lines',tail:'[-n 10] [file]  last lines',grep:'[-ivnc] <pattern> [file]  find lines',wc:'[-lwc] [file]  count lines, words, characters',sort:'[-rn] [file]  sort lines',uniq:'[-c] [file]  drop repeats',mkdir:'[-p] <folder>  make a folder',touch:'<file>  make an empty file',rm:'[-rf] <path>  delete',mv:'<from> <to>  move or rename',cp:'[-r] <from> <to>  copy',tree:'[path]  draw folders',pacman:'-S install, -R remove, -Ss search, -Q installed, -Qi details, -Syu update. Needs sudo to change things',yay:'pacman without typing sudo',systemctl:'status | list-units  what is running',sudo:'pacman ...  the one thing guest may run as root',find:'[path] [-name "*.md"]  search for files',man:'<command>  explain a command',which:'<command>  where it lives',uname:'[-a]  system name',neofetch:'system summary',ps:'running scenes',uptime:'time since the page opened',df:'space used by your files',id:'your user',hostname:'machine name',env:'list variables',export:'NAME=value  set a variable',history:'commands so far',sleep:'<seconds>  wait',seq:'<from> [to]  count',rev:'[file]  reverse each line',tee:'<file>  save piped text and pass it on',base64:'[-d] [file]  encode or decode',sh:'<file>  run a script',curl:'[-i] [-X POST] [-d data] <url>  call the API',jq:'<.path>  pick from JSON, such as .[0].name',true:'succeed',false:'fail'};
+const SH={
+ ls(a){const[f,r]=flags(a),many=r.length>1;(r.length?r:['.']).forEach(q=>{const n=node(q);if(n===undefined)die(`${q}: No such file or directory`);if(many&&isD(n))line(q+':','c');
+   const L=isD(n)?Object.keys(n).filter(k=>f.has('a')||k[0]!=='.').sort():[q],g=k=>isD(n)?n[k]:n;
+   if(f.has('l'))L.forEach(k=>{const v=g(k);line(`${isD(v)?'drwxr-xr-x':'-rw-r--r--'} guest ${String(isD(v)?Object.keys(v).length:v.length).padStart(5)} ${k}${isD(v)?'/':''}`)});
+   else{const N=L.map(k=>k+(isD(g(k))&&!SINK?'/':''));if(N.length)line(N.join(SINK||f.has('1')?'\n':'  '))}})},
+ cd(a){const t=a[0]==='-'?old:a[0]||HOME,n=node(t);if(n===undefined)die(`${t}: No such file or directory`);if(!isD(n))die(`${t}: Not a directory`);old=cwd;cwd=abs(t);prompt()},
+ pwd(){line(cwd)},
+ cat(a,i){const t=input(flags(a)[1],i);if(t)line(t)},
+ head(a,i){const[n,r]=count(a,10);line(input(r,i).split('\n').slice(0,n).join('\n'))},
+ tail(a,i){const[n,r]=count(a,10);line(n?input(r,i).split('\n').slice(-n).join('\n'):'')},
+ grep(a,i){const[f,r]=flags(a);if(!r.length)die('needs a pattern');let x;try{x=new RegExp(r[0],f.has('i')?'i':'')}catch{die('bad pattern')}const L=input(r.slice(1),i).split('\n').map((t,n)=>[t,n+1]).filter(([t])=>x.test(t)!==f.has('v'));if(f.has('c'))line(L.length);else if(L.length)line(L.map(([t,n])=>f.has('n')?n+':'+t:t).join('\n'));return L.length?0:1},
+ wc(a,i){const[f,r]=flags(a),t=input(r,i),v=[['l',t?t.split('\n').length:0],['w',t.split(/\s+/).filter(Boolean).length],['c',t.length]].filter(([k])=>!f.size||f.has(k));line(v.map(x=>x[1]).join('  '))},
+ sort(a,i){const[f,r]=flags(a),L=input(r,i).split('\n').sort(f.has('n')?(x,y)=>parseFloat(x)-parseFloat(y):undefined);if(f.has('r'))L.reverse();line(L.join('\n'))},
+ uniq(a,i){const[f,r]=flags(a),o=[];for(const t of input(r,i).split('\n'))o.length&&o.at(-1)[0]===t?o.at(-1)[1]++:o.push([t,1]);line(o.map(([t,n])=>f.has('c')?n+' '+t:t).join('\n'))},
+ mkdir(a){const[f,r]=flags(a);if(!r.length)die('needs a name');r.forEach(q=>{if(f.has('p')){let c='';for(const x of abs(q).slice(1).split('/')){c+='/'+x;if(node(c)===undefined)write(c,dir())}}else{if(node(q)!==undefined)die(`${q}: File exists`);write(q,dir())}})},
+ touch(a){if(!a.length)die('needs a name');a.forEach(q=>{if(node(q)===undefined)write(q,'')})},
+ rm(a){const[f,r]=flags(a);if(!r.length)die('needs a file');r.forEach(q=>{const A=abs(q),n=node(q);if(A==='/')die('nice try. This one is only pretend, but still no.');if(n===undefined){if(f.has('f'))return;die(`${q}: No such file or directory`)}if(isD(n)&&!f.has('r'))die(`${q}: Is a directory, use rm -r`);if(!canW(q))die(`${q}: Permission denied`);const[d,k]=split(q);delete node(d)[k];if(cwd===A||cwd.startsWith(A+'/')){cwd=d;prompt()}})},
+ cp(a,_,mv){const[f,r]=flags(a);if(r.length!==2)die('needs a source and a destination');const n=node(r[0]);if(n===undefined)die(`${r[0]}: No such file or directory`);if(isD(n)&&!mv&&!f.has('r'))die(`${r[0]}: Is a directory, use cp -r`);const S=abs(r[0]),to=isD(node(r[1]))?abs(r[1])+'/'+split(r[0])[1]:abs(r[1]);if(to===S)die('source and destination are the same');if(to.startsWith(S+'/'))die('cannot put a folder inside itself');if(mv&&!canW(S))die(`${r[0]}: Permission denied`);write(to,clone(n));if(mv){const[d,k]=split(S);delete node(d)[k]}},
+ mv(a){SH.cp(a,null,true)},
+ tree(a){const n=node(a[0]||'.');if(!isD(n))die('not a folder');const o=[a[0]||'.'];(function go(n,p){const K=Object.keys(n).sort();K.forEach((k,i)=>{const l=i===K.length-1;o.push(p+(l?'`-- ':'|-- ')+k);if(isD(n[k]))go(n[k],p+(l?'    ':'|   '))})})(n,'');line(o.join('\n'))},
+ find(a){const i=a.indexOf('-name'),x=i>=0?glob(a[i+1]||'*'):null,b=a[0]&&a[0][0]!=='-'?a[0]:'.',n=node(b);if(n===undefined)die(`${b}: No such file or directory`);const o=[];walk(n,abs(b),q=>{if(!x||x.test(q.split('/').pop()))o.push(q)});if(o.length)line(o.join('\n'))},
+ man(a){const k=a[0];if(!k)die('which command? Try man grep');if(Object.hasOwn(MAN,k))line(k+' '+MAN[k]);else if(Object.hasOwn(CMD,k))line(k+' '+CMD[k][0]+'  '+CMD[k][1]);else die(`no entry for ${k}`)},
+ which(a){a.forEach(k=>name(k)?line('/bin/'+name(k)):die(`${k} not found`))},
+ uname(a){line(a.length?'Linux sleepy rolling-arch-web #1 characters javascript (simulated)':'Linux')},
+ neofetch(){const L=['     .-""-.    ','    /  z   \\   ','   |  z Z   |  ','   |   z    |  ','    \\  __  /   ','     `-..-´    ','               ','               ','               '],R=['guest@sleepy','OS      sleepy arch (simulated)','Host    '+C.name,'Uptime  '+up(),'Kernel  rolling-arch-web','Pkgs    '+(BASE.length+Object.keys(got).length)+' (pacman)','Shell   bash','Theme   '+(OV.pal||C.pal),'Grid    '+sky.W+' x '+sky.H+' characters'];line(L.map((l,i)=>l+R[i]).join('\n'),'h')},
+ ps(){line('  PID  COMMAND\n    1  systemd\n    2  bash\n'+[OV.scene||C.sc[secs[Math.max(0,cur)].id],...cards.map(c=>c.cv.dataset.a)].map((k,i)=>`${String(i+3).padStart(5)}  scene/${k}`).join('\n'))},
+ uptime(){line('up '+up())},
+ df(){let n=0;walk(FS.home,'/home',(q,v)=>{if(!isD(v))n+=v.length});line(`Mounted  Used\n/home    ${n} characters`)},
+ id(){line('uid=1000(guest) gid=1000(guest)')},hostname(){line('sleepy')},
+ env(){line(Object.entries(ENV).map(x=>x.join('=')).join('\n'))},
+ export(a){a.forEach(x=>{const m=x.match(/^([A-Za-z_]\w*)=(.*)$/s);m?ENV[m[1]]=m[2]:die('use NAME=value')})},
+ history(){line(past.map((x,i)=>String(i+1).padStart(4)+'  '+x).join('\n'))},
+ async sleep(a){await nap(Math.min(30,Math.max(0,parseFloat(a[0])||0))*1000)},
+ seq(a){const[x,y]=a.length>1?[+a[0],+a[1]]:[1,+a[0]];if(!Number.isInteger(x)||!Number.isInteger(y))die('needs whole numbers');const o=[];for(let i=x;i<=y&&o.length<2000;i++)o.push(i);if(o.length)line(o.join('\n'))},
+ rev(a,i){line(input(a,i).split('\n').map(t=>[...t].reverse().join('')).join('\n'))},
+ tee(a,i){if(!a[0])die('needs a file');write(a[0],i??'');line(i??'')},
+ base64(a,i){const[f,r]=flags(a),t=input(r,i);try{line(f.has('d')?new TextDecoder().decode(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0))):btoa(String.fromCharCode(...new TextEncoder().encode(t.slice(0,5e4)))))}catch{die('invalid input')}},
+ async sh(a){if(!a[0])die('needs a script file');const t=read(a[0]);if(depth>4)die('scripts are nested too deeply');depth++;const held=SINK;try{for(const l of t.split('\n')){if(stop)break;SINK=held;await exec(l)}}finally{SINK=held;depth--}return code},
+ async curl(a){let m='',d='',head=false,u='';for(let i=0;i<a.length;i++){const x=a[i];if(x==='-X')m=a[++i]||'';else if(x==='-d'||x==='--data'){d=a[++i]||'';m=m||'POST'}else if(x==='-i')head=true;else if(x[0]!=='-')u=x}
+   if(!u)die('needs an address. Try curl /api');m=m||'GET';const local=/^(https?:\/\/)?(localhost|sleepy|vyrex)?(:\d+)?\/?api(\/|$|\?)/i.test(u);
+   if(local){const r=await api(u.replace(/^.*?(?=\/?api)/i,''),{method:m,body:d});if(head)line('HTTP/1.1 '+r.status+'\ncontent-type: application/json\n');line(JSON.stringify(r.body,null,2));return r.status<400?0:22}
+   if(!/^https?:/i.test(u))u='https://'+u;const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+   try{const r=await fetch(u,{method:m,body:d||undefined,signal:ac.signal,credentials:'omit'});if(head)line('HTTP/1.1 '+r.status+'\ncontent-type: '+r.headers.get('content-type')+'\n');const x=await r.text();line(x.length>6000&&!SINK?x.slice(0,6000)+'\n... cut at 6000 characters':x);return r.ok?0:22}
+   catch{die(EXPORT?'could not reach it, or that site does not allow other pages to read it':'outside addresses only work on the downloaded site. /api works here.')}finally{clearTimeout(t)}},
+ jq(a,i){let v;try{v=[JSON.parse(input(a.slice(1).filter(x=>x[0]!=='-'),i))]}catch(e){if(e instanceof E)throw e;die('input is not JSON')}const q=(a[0]||'.').trim(),rest=q.replace(/\.?\[(\d*)\]|\.([A-Za-z_]\w*)|\.(?=$|\[)/g,'');if(rest)die('only paths such as .name, .[0] and .[].name');
+   for(const m of q.matchAll(/\[(\d*)\]|\.([A-Za-z_]\w*)/g))v=m[2]!==undefined?v.map(x=>x!==null&&typeof x==='object'&&Object.hasOwn(x,m[2])?x[m[2]]:null):m[1]===''?v.flatMap(x=>x&&typeof x==='object'?Object.values(x):die('cannot loop over that')):v.map(x=>Array.isArray(x)?x[+m[1]]??null:null);
+   if(v.length)line(v.map(x=>typeof x==='string'?x:JSON.stringify(x,null,2)).join('\n'))},
+ true(){},false(){return 1},
+ pacman(a,i,root){return pacman(a,root)},yay(a){return pacman(a.length?a:['-Syu'],true)},
+ systemctl(a){if(a[0]==='status'&&a[1])return line(`* ${a[1].replace(/\.service$/,'')}.service\n     Active: active (running) since ${up()} ago`);if(a[0]&&!['status','list-units'].includes(a[0]))die('guest can only look: status, list-units');line(['scenes','api','sound','shell'].map(u=>`${(u+'.service').padEnd(18)}loaded active ${u==='sound'&&$('snd').getAttribute('aria-pressed')!=='true'?'idle':'running'}`).join('\n'))}};
+
+/* ---------- packages: each one adds a real command to this shell ---------- */
+const BASE=['base','bash','curl','jq','linux','pacman','snake','tree'], said=(a,i)=>(a.join(' ')||i||'').trim();
+const bubble=t=>{const L=t.split('\n').flatMap(x=>x.match(/.{1,40}(\s|$)|.{1,40}/g)||['']).map(x=>x.trimEnd()),w=Math.max(...L.map(x=>x.length));return' '+'_'.repeat(w+2)+'\n'+L.map(x=>'| '+x.padEnd(w)+' |').join('\n')+'\n '+'-'.repeat(w+2)};
+const SAY=['It works on my machine, and my machine is this tab.','Read the wiki first. Then read it again.','Any program is small if you squint.','Rolling release: tomorrow is also today.','There is no cloud, only someone else\'s phone at 3% battery.','Name it well and it documents itself.','Sleep is just suspend to RAM.'];
+const PKG={
+ cowsay:['3.8','a talking creature (here it is a sleepy cat)','cowsay',(a,i)=>bubble(said(a,i)||'zzz')+'\n    \\\n     \\  /\\_/\\\n       ( -.- )  z z\n        > ^ <___~'],
+ 'fortune-mod':['3.22','a random bit of wisdom','fortune',()=>SAY[Math.random()*SAY.length|0]],
+ figlet:['2.2','turn text into big letters','figlet',(a,i)=>{const t=said(a,i).slice(0,10).toUpperCase()||'ARCH',c=Math.min(Math.max(20,Math.floor(TO.clientWidth/9.6)-5),t.length*11),h=10,M=mask(t,c,h,9,16);return Array.from({length:h},(_,y)=>Array.from({length:c},(_,x)=>{const v=M[y*c+x];return v>.6?'#':v>.25?'+':' '}).join('').trimEnd()).filter(Boolean).join('\n')}],
+ sl:['5.05','for when you mistype ls','sl',async()=>{const T=['      o  O   o          ','  ___    ||             ','  | |____||___  _______ ','  |  _       |==|_|_|_| ','  |_(_)___(_)|  (_) (_) '];if(RM||SINK||CAP)return T.join('\n');const d=show('');d.style.whiteSpace='pre';d.style.overflow='hidden';const w=Math.max(20,Math.floor(TO.clientWidth/9)-4);for(let x=w;x>-26&&!stop;x-=2){d.textContent=T.map(l=>(x>0?' '.repeat(x)+l:l.slice(-x)).slice(0,w)||' ').join('\n');TO.scrollTop=1e9;await nap(70)}d.remove()}],
+ cmatrix:['2.0','falling characters behind the whole site','cmatrix',()=>{if(OV.scene==='rain'){delete OV.scene;kick();return'Rain stopped.'}OV.scene='rain';kick();return'Look behind this window. Type cmatrix again to stop.'}],
+ fastfetch:['2.0','neofetch, but faster','fastfetch',()=>{SH.neofetch()}]};
+const got=dir(),keep=()=>{try{localStorage.setItem('charfolio-pkgs',JSON.stringify(Object.keys(got)))}catch{}};
+const put=n=>{const[v,d,c,f]=PKG[n];got[n]=v;EXTRA[c]={about:d,run:f};MAN[c]='  '+d;if(FS)FS.bin[c]='(from '+n+')'},drop=n=>{const c=PKG[n][2];delete got[n];delete EXTRA[c];delete MAN[c];delete FS.bin[c]};
+async function prog(label){if(RM||SINK||CAP)return line(label+' [####################] 100%');const d=show('');for(let k=0;k<=20&&!stop;k+=2){d.textContent=`${label} [${'#'.repeat(k)}${'-'.repeat(20-k)}] ${String(k*5).padStart(3)}%`;await nap(35)}TO.scrollTop=1e9}
+async function pacman(a,root){const op=a.find(x=>/^-[A-Za-z]/.test(x))||'',t=a.filter(x=>x[0]!=='-').map(x=>x.toLowerCase()),find=n=>Object.hasOwn(PKG,n)?n:Object.keys(PKG).find(k=>PKG[k][2]===n),need=()=>root||die('you cannot perform this operation unless you are root. Put sudo in front.');
+  if(!op||op==='-h')return line('usage:  pacman <operation> [package]\n  -S   install         sudo pacman -S cowsay\n  -R   remove          sudo pacman -R cowsay\n  -Ss  search          pacman -Ss\n  -Q   list installed\n  -Qi  details         pacman -Qi cowsay\n  -Syu update it all   sudo pacman -Syu');
+  if(op==='-Ss'){const L=Object.keys(PKG).filter(n=>!t.length||t.every(q=>(n+' '+PKG[n][1]).includes(q)));L.forEach(n=>line(`extra/${n} ${PKG[n][0]}${n in got?' [installed]':''}\n    ${PKG[n][1]}`));return L.length?0:1}
+  if(op==='-Q'){const L=[...BASE.map(n=>n+' 1.0'),...Object.keys(got).map(n=>n+' '+got[n])].sort();if(!t.length)return line(L.join('\n'));const M=L.filter(x=>t.includes(x.split(' ')[0]));if(!M.length)die(`package '${t[0]}' was not found`);return line(M.join('\n'))}
+  if(op==='-Qi'||op==='-Si'){const n=find(t[0]||'');if(!n||op==='-Qi'&&!(n in got))die(`package '${t[0]||''}' was not found`);return line(`Name         : ${n}\nVersion      : ${PKG[n][0]}\nDescription  : ${PKG[n][1]}\nCommand      : ${PKG[n][2]}\nInstalled    : ${n in got?'Yes':'No'}`)}
+  if(/^-Sy{0,2}u{0,2}$/.test(op)){need();if(op.includes('y')){line(':: Synchronizing package databases...');await prog(' core ');await prog(' extra')}if(op.includes('u'))line(':: Starting full system upgrade...');
+    if(!t.length){if(op==='-S')die('no targets specified. Try pacman -Ss');return line(op.includes('u')?' there is nothing to do':'')}
+    const N=[...new Set(t.map(q=>find(q)||(BASE.includes(q)?q:die(`target not found: ${q}. See pacman -Ss`))))],W=N.filter(n=>!BASE.includes(n));N.filter(n=>!W.includes(n)).forEach(n=>line(`${n} is part of the system and up to date`));if(!W.length)return;
+    line(`Packages (${W.length}) ${W.map(n=>n+'-'+PKG[n][0]).join('  ')}\n\n:: Proceed with installation? [Y/n] Y`);for(const n of W){await prog(' '+n);if(stop)return 130;put(n)}keep();return line(`Installed. Try: ${W.map(n=>PKG[n][2]).join(', ')}`)}
+  if(/^-R[nsc]*$/.test(op)){need();if(!t.length)die('no targets specified');for(const q of t){if(BASE.includes(q))die(`removing ${q} breaks dependency 'the whole system'`);const n=find(q);if(!n||!(n in got))die(`target not found: ${q}`);if(PKG[n][2]==='cmatrix'&&OV.scene==='rain'){delete OV.scene;kick()}drop(n);line(`removing ${n}...`)}keep();return}
+  die(`invalid option '${op}'. Type pacman -h`)}
+const EXTRA=dir();
+const ALIAS={work:'projects',contact:'links',github:'links',colors:'theme',cls:'clear',quit:'exit',logout:'exit','?':'help',ll:'ls',less:'cat',more:'cat',bash:'sh',profile:'whoami',game:'snake'};
+const has=k=>Object.hasOwn(SH,k)||Object.hasOwn(CMD,k)||k in EXTRA, name=k=>{k=Object.hasOwn(ALIAS,k)?ALIAS[k]:k;return has(k)?k:''};
+const prompt=()=>{$('tps').textContent='[guest@sleepy '+(cwd===HOME?'~':cwd.split('/').pop()||'/')+']$'};
+function lex(s){const o=[];let w='',on=false,q='',star=false;const end=()=>{if(on){if(star&&/[*?]/.test(w)){const i=w.lastIndexOf('/'),d=i<0?'.':w.slice(0,i)||'/',x=glob(w.slice(i+1)),n=node(d),m=isD(n)?Object.keys(n).filter(k=>x.test(k)&&k[0]!=='.').sort():[];m.length?m.forEach(k=>o.push({w:(i<0?'':w.slice(0,i+1))+k})):o.push({w})}else o.push({w})}w='';on=star=false};
+  for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c===q){q='';continue}if(c==='$'&&q==='"'){const m=s.slice(i).match(/^\$(\w+|\?)/);if(m){w+=m[1]==='?'?code:ENV[m[1]]??'';i+=m[0].length-1;continue}}w+=c;continue}
+    if(c==='"'||c==="'"){q=c;on=true}else if(c==='\\'&&i+1<s.length){w+=s[++i];on=true}else if(/\s/.test(c))end();else if(c==='#'&&!on)break;
+    else if(/[|&;<>]/.test(c)){end();const t=s[i+1]===c&&/[|&>]/.test(c)?c+c:c;if(t.length>1)i++;o.push({op:t})}
+    else if(c==='$'){const m=s.slice(i).match(/^\$(\w+|\?)/);if(m){w+=m[1]==='?'?code:ENV[m[1]]??'';i+=m[0].length-1}else w+=c;on=true}
+    else{if(c==='*'||c==='?')star=true;w+=c;on=true}}
+  if(q)die('missing closing quote');end();return o}
+/* cut a line at ; && || first, so each part sees variables the last one set */
+function chunks(s){const o=[];let q='',w='',op=';';for(let i=0;i<s.length;i++){const c=s[i],d=c+s[i+1];if(q){if(c===q)q='';w+=c}else if(c==='\\'){w+=c+(s[++i]??'')}else if(c==='"'||c==="'"){q=c;w+=c}else if(c==='#'&&(!w||/\s$/.test(w)))break;
+    else if(d==='&&'||d==='||'){o.push([op,w]);op=d;w='';i++}else if(c===';'||c==='&'){o.push([op,w]);op=';';w=''}else w+=c}
+  o.push([op,w]);return o}
+async function exec(raw){const base=SINK;for(const[op,t]of chunks(raw)){if(stop)break;if(!t.trim()){if(op!==';'){fail('bash: syntax error near '+op);code=2;break}continue}
+    if(op==='&&'&&code!==0||op==='||'&&code===0)continue;let T;try{T=lex(t)}catch(e){fail('bash: '+e.message);code=2;break}
+    const G=[[]];for(const x of T)x.op==='|'?G.push([]):G.at(-1).push(x);if(G.length>1||G[0].length)await pipe(G,base)}
+  SINK=base}
+const fail=m=>CAP?CAP.push(m):show(m,'h');
+async function pipe(G,base){let inp;for(let g=0;g<G.length;g++){let a=[],to=null,add=false,bad='';for(let i=0;i<G[g].length;i++){const t=G[g][i];if(t.op){const f=G[g][++i]?.w;if(!f){bad='syntax error near '+t.op;break}if(t.op==='<')try{inp=read(f)}catch(e){bad=e.message}else{to=f;add=t.op==='>>'}}else a.push(t.w)}
+    if(!a.length&&!bad)bad='syntax error';if(bad){fail('bash: '+bad);code=2;return}
+    const last=g===G.length-1,buf=last&&to===null?base:[];SINK=buf;let w=a.shift(),k=w.toLowerCase(),n=name(k);const as=w.match(/^([A-Za-z_]\w*)=(.*)$/s);
+    try{if(as&&!a.length){ENV[as[1]]=as[2];code=0}
+      else if(k==='sudo'){if(!a.length)die('nothing to run');if(!/^(pacman|yay)$/.test(a[0]))die('guest may only run pacman as root. Nice try.');code=await pacman(a.slice(1),true)||0}
+      else if(!n){const h=Object.keys(PKG).find(x=>x===k||PKG[x][2]===k);fail(`${w}: command not found. ${h?'Get it with: sudo pacman -S '+h:'Type help.'}`);code=127}
+      else if(k==='ll')code=SH.ls(['-l',...a])||0;
+      else if(n in EXTRA){const v=await EXTRA[n].run(a,inp);if(v!=null)line(typeof v==='string'?v:JSON.stringify(v,null,2));code=0}
+      else if(Object.hasOwn(SH,n))code=await SH[n](a,inp)||0;
+      else{code=0;const f=n==='echo'?a:a.map(x=>x.toLowerCase());CMD[n][2](f,a.join(' '))}
+    }catch(e){fail((w||'bash')+': '+(e.message||'failed'));code=1}
+    if(buf&&buf!==base){inp=buf.join('\n');if(to!==null){SINK=null;try{write(to,inp,add);inp=''}catch(e){fail('bash: '+e.message);code=1}}}
+    if(stop)break}
+  SINK=base}
+let Q=Promise.resolve(),live=0;
+function run(raw){raw=raw.trim();if(!raw){show($('tps').textContent,'c');return}Q=Q.then(async()=>{seed();show($('tps').textContent+' '+raw,'c');past=past.filter(x=>x!==raw);past.push(raw);pi=past.length;stop=false;live=1;SINK=null;await exec(raw);SINK=null;live=0;TO.scrollTop=1e9}).catch(()=>{SINK=null;live=0})}
+function tab(){seed();const v=TI.value,m=v.match(/^(.*?)([^\s|;&<>]*)$/s),pre=m[1],q=m[2],seg=pre.split(/[|;&]/).pop().trim(),w=seg.split(/\s+/)[0].toLowerCase();let L,h='';
+  if(!seg)L=[...new Set([...Object.keys(CMD),...Object.keys(SH),...Object.keys(EXTRA)])];else if(w==='theme')L=[...low(PAL),'reset'];else if(w==='scene')L=[...Object.keys(NAMES),'reset'];else if(w==='goto')L=['top','about','work','contact'];else if(w==='pacman'||w==='yay'||w==='sudo')L=w==='sudo'&&!/\s/.test(seg)?['pacman']:Object.keys(PKG);else if(w==='man'||w==='which')L=[...Object.keys(SH),...Object.keys(CMD)];else if(w==='curl'&&/^\/?a?p?i?/.test(q)&&!q.startsWith('http'))L=[...new Set(Object.keys(API).map(k=>k.split(' ')[1]))];
+  else{const i=q.lastIndexOf('/');h=q.slice(0,i+1);const n=node(h||'.');L=isD(n)?Object.keys(n).map(k=>h+k+(isD(n[k])?'/':'')):[]}
+  const M=L.filter(x=>x.startsWith(q)).sort();if(!M.length)return;let c=M[0];for(const x of M)while(!x.startsWith(c))c=c.slice(0,-1);TI.value=pre+(M.length===1?c+(/\/$/.test(c)?'':' '):c);if(M.length>1&&c===q)show(M.map(x=>x.slice(h.length)).join('  '),'c')}
+/* for scripts and the browser console */
+window.vyrex={api,run:cmd=>{const p=Q.then(async()=>{seed();const o=CAP=[];SINK=null;stop=false;try{await exec(String(cmd))}finally{CAP=null;SINK=null}return{output:o.join('\n'),code}});Q=p.catch(()=>{});return p},
+  command(n,about,fn){n=String(n).toLowerCase();if(!/^[a-z][\w-]*$/.test(n)||has(n)||typeof fn!=='function')throw Error('Pick an unused name and pass a function');EXTRA[n]={about,run:fn};MAN[n]=' '+about}};
+function snake(){const W=26,H=11,pre=document.createElement('pre'),st=show('Arrow keys or WASD to steer, Esc to stop. On a phone, swipe on the board.','c');let b=[[6,5],[5,5],[4,5]],d=[1,0],nx=[],f,sc=0,p0;pre.setAttribute('aria-label','Snake board');
+  const food=()=>{do f=[Math.random()*W|0,Math.random()*H|0];while(b.some(q=>q[0]===f[0]&&q[1]===f[1]))};
+  const draw=()=>{const G=Array.from({length:H},()=>Array(W).fill(' '));G[f[1]][f[0]]='*';b.forEach((q,i)=>G[q[1]][q[0]]=i?'o':'@');pre.textContent='+'+'-'.repeat(W)+'+\n'+G.map(r=>'|'+r.join('')+'|').join('\n')+'\n+'+'-'.repeat(W)+'+  score '+sc};
+  const turn=(x,y)=>{const l=nx.at(-1)||d;if(nx.length<2&&x*l[0]+y*l[1]===0)nx.push([x,y])};
+  const end=m=>{clearInterval(tick);game=null;show(m,'h');TI.focus({preventScroll:true})};
+  food();TO.append(pre);draw();TO.scrollTop=1e9;
+  const tick=setInterval(()=>{if(nx.length)d=nx.shift();const h=[b[0][0]+d[0],b[0][1]+d[1]],eat=h[0]===f[0]&&h[1]===f[1];if(!eat)b.pop();if(h[0]<0||h[1]<0||h[0]>=W||h[1]>=H||b.some(q=>q[0]===h[0]&&q[1]===h[1]))return end(`Game over. You scored ${sc}. Type snake to go again.`);b.unshift(h);if(eat){sc++;food()}draw()},130);
+  pre.onpointerdown=e=>p0=[e.clientX,e.clientY];pre.onpointerup=e=>{if(!p0)return;const x=e.clientX-p0[0],y=e.clientY-p0[1];if(Math.hypot(x,y)>12)Math.abs(x)>Math.abs(y)?turn(Math.sign(x),0):turn(0,Math.sign(y));p0=null};
+  game={key(k){const m={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]}[k.toLowerCase()];if(m)turn(...m);else if(k==='Escape')end(`Stopped at ${sc}.`);else return false;return true},stop(){end(`Stopped at ${sc}.`)}}}
+let booted=false;
+async function boot(){booted=true;seed();const L=[':: running early hook [udev]',':: running hook [characters]',':: mounting /home/guest','[  OK  ] Loaded '+Object.keys(NAMES).length+' scenes','[  OK  ] Started API at /api','[  OK  ] Reached target Graphical Interface'];for(const l of L){show(l,'c');if(!RM)await new Promise(r=>setTimeout(r,130))}
+  show(`\nWelcome to ${C.name}'s shell.`,'h');show('Arch style, but it all lives in this page, so you can\'t break anything.\nType help, or try: neofetch, ls, pacman -Ss, sudo pacman -S cowsay, snake')}
+function openT(){$('ttl').textContent=C.name.toLowerCase()+' shell';$('term').hidden=false;$('tbtn').setAttribute('aria-expanded','true');prompt();seed();if(!booted&&Object.keys(got).length===0)try{JSON.parse(localStorage.getItem('charfolio-pkgs')||'[]').forEach(n=>Object.hasOwn(PKG,n)&&put(n))}catch{}if(!booted)Q=Q.then(boot);TI.focus({preventScroll:true})}
+function shutT(){game?.stop();$('term').hidden=true;$('tbtn').setAttribute('aria-expanded','false');$('tbtn').focus({preventScroll:true})}
+$('tbtn').onclick=()=>$('term').hidden?openT():shutT();$('tx').onclick=shutT;$('tmax').onclick=()=>{const m=$('term').classList.toggle('max');$('tmax').setAttribute('aria-pressed',m);$('tmax').textContent=m?'Shrink':'Expand';TO.scrollTop=1e9;TI.focus()};
+$('tf').onsubmit=e=>{e.preventDefault();game?.stop();const v=TI.value;TI.value='';run(v)};
+$('term').addEventListener('keydown',e=>{e.stopPropagation();if(game&&!e.ctrlKey&&!e.metaKey&&game.key(e.key)){e.preventDefault();return}if(e.key==='Escape')return shutT();if(e.target!==TI)return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();pi=Math.max(0,Math.min(past.length,pi+(e.key==='ArrowUp'?-1:1)));TI.value=past[pi]||''}
+  else if(e.key==='Tab'&&!e.shiftKey&&TI.value.trim()){e.preventDefault();tab()}
+  else if(e.ctrlKey&&e.key==='l'){e.preventDefault();TO.replaceChildren()}
+  else if(e.ctrlKey&&e.key==='c'&&TI.selectionStart===TI.selectionEnd&&!String(getSelection())){e.preventDefault();if(live)stop=true;show($('tps').textContent+' '+TI.value+'^C','c');TI.value=''}});
+addEventListener('keydown',e=>{if(e.key==='`'&&!e.target.closest?.('input,textarea,select')){e.preventDefault();$('term').hidden?openT():shutT()}});
+
+/* ---------- editor ---------- */
+const say=s=>$('msg').textContent=s, KEY='charfolio-draft';
+let hist=[],snap='',db=null,dirty=false;
+const FI=(k,l,rows,h)=>`<label>${l}${rows?`<textarea id="f-${k}" data-k="${k}" rows="${rows}">${esc(C[k])}</textarea>`:`<input id="f-${k}" data-k="${k}" value="${esc(C[k])}">`}${h?`<span>${h}</span>`:''}</label>`;
+const SEL=(id,attr,v)=>`<select id="${id}" ${attr}>${Object.entries(NAMES).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+function form(){const y=$('f').scrollTop;
+  $('f').innerHTML=FI('name','Your name')+FI('word','Big word on the cover',0,'Short works best, up to about 10 letters.')+FI('hello','Greeting',2)
+  +`<h3>Colors</h3><div id="pals">${Object.entries(PAL).map(([k,p])=>`<button type="button" data-pal="${k}" aria-pressed="${k===C.pal}" style="background:${p[0]};color:${p[1]};border-color:${p[2]}">${k}</button>`).join('')}</div>`
+  +'<h3>About you</h3>'+FI('roles','What you do, one per line',4)+FI('about','About, blank line between parts',8)+FI('motto','Closing statement',3)
+  +'<h3>Work</h3>'+FI('workWord','Big word')+FI('worknote','Intro',2)+FI('github','GitHub username (optional)')
+  +C.projects.map((p,i)=>`<fieldset>${[['t','Title'],['k','Kind'],['d','Description'],['n','Highlight'],['u','Link (https://)']].map(([k,l])=>`<label>${l}<input id="p${i}${k}" data-p="${i}" data-k="${k}" value="${esc(p[k])}"></label>`).join('')}<label>Picture${SEL(`p${i}a`,`data-p="${i}" data-k="a"`,p.a)}</label><div class="row"><button type="button" data-up="${i}"${i?'':' disabled'}>Move up</button><button type="button" data-rm="${i}">Remove</button></div></fieldset>`).join('')
+  +'<button type="button" data-add="1">Add a project</button><h3>Contact</h3>'+FI('endWord','Big word')+FI('links','Links, one per line: Label | address',5,'Start addresses with https:// or mailto:')
+  +'<h3>Background scenes</h3>'+Object.entries({cover:'Cover',who:'What you do',about:'About',work:'Work',why:'Statement',contact:'Contact'}).map(([k,l])=>`<label>${l}${SEL('s-'+k,`data-s="${k}"`,C.sc[k])}</label>`).join('');
+  $('f').scrollTop=y}
+let rt;
+function changed(){C.sample=false;dirty=true;say('Unsaved changes');try{localStorage.setItem(KEY,JSON.stringify(C))}catch{}clearTimeout(rt);rt=setTimeout(render,120)}
+const push=()=>{const s=JSON.stringify(C);if(hist.at(-1)!==s)hist.push(s);if(hist.length>60)hist.shift()};
+if(!EXPORT){
+  const f=$('f');f.onsubmit=e=>e.preventDefault();
+  f.addEventListener('focusin',e=>{if(e.target.dataset.k||e.target.dataset.s)push()});
+  f.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;if(d.p!=null)C.projects[d.p][d.k]=v;else if(d.s){C.sc[d.s]=v;delete OV.scene}else if(d.k)C[d.k]=v;else return;changed()});
+  f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;push();
+    if(d.pal){C.pal=d.pal;delete OV.pal}else if(d.up){const i=+d.up;[C.projects[i-1],C.projects[i]]=[C.projects[i],C.projects[i-1]]}else if(d.rm)C.projects.splice(+d.rm,1);else if(d.add)C.projects.push({t:'New project',k:'',d:'',n:'',u:'',a:Object.keys(NAMES)[7+C.projects.length%8]});
+    changed();form()});
+  $('undo').onclick=()=>{const c=JSON.stringify(C);let s;while((s=hist.pop())===c);if(!s)return say('Nothing to undo');C=JSON.parse(s);dirty=true;try{localStorage.setItem(KEY,s)}catch{}form();render();say('Undone')};
+  $('edit').onclick=()=>{$('ed').hidden=!$('ed').hidden;if(!$('ed').hidden){form();$('shut').focus()}};
+  $('shut').onclick=()=>{$('ed').hidden=true;$('edit').focus()};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ed').hidden)$('shut').click()});
+  $('save').onclick=async()=>{if(!db)return say('Saving is not available here. Your changes stay in this browser.');say('Saving…');const s=JSON.stringify(C);
+    try{await db.doc('site/main').set({json:s});try{localStorage.removeItem(KEY)}catch{}dirty=JSON.stringify(C)!==s;say(dirty?'Unsaved changes':'Saved')}catch{say('Could not save. Only the owner can. Your changes stay in this browser.')}};
+  $('dl').onclick=async()=>{const E='<\/script>',h='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(C.name)+'</title><meta name="description" content="'+esc(C.hello)+'">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">\n<style>'+$('css').textContent+'</style></head><body>\n<div id="app">'+SHELL+'</div>\n<script type="application/json" id="cfg">'+JSON.stringify(C).replace(/</g,'\\u003c')+E+'\n<script>'+$('js').textContent+E+'\n</body></html>';
+    window.__site=h;say('Preparing the file…');const d=await window.claude?.use?.('downloads');if(!d)return say('Downloads are not available in this view.');try{await d.save({filename:'index.html',data:h});say('Downloaded index.html')}catch{say('Download cancelled')}};
+}
+
+/* ---------- start ---------- */
+const load=o=>{C={...copy(DEF),...o,sc:{...DEF.sc,...o.sc}}};
+let draft=false;
+if(EXPORT){load(JSON.parse($('cfg').textContent));$('edit').remove()}
+else try{const s=localStorage.getItem(KEY);if(s){load(upgrade(JSON.parse(s)));draft=dirty=true;say('Unsaved changes from last time')}}catch{}
+applyPal();sky=new Grid($('sky'),innerWidth<640?7:9,innerWidth<640?13:16);render();
+if(SERVER)fetch('/api/views').then(r=>r.json()).then(v=>{$('sample').textContent=v.views.toLocaleString()+(v.views===1?' view':' views')}).catch(()=>{});
+document.fonts?.ready.then(()=>document.fonts.load('500 16px "IBM Plex Mono"')).then(()=>{atlases={};kick()}).catch(()=>{});
+addEventListener('resize',refit);
+if(RM)addEventListener('scroll',kick,{passive:true});else requestAnimationFrame(loop);
+if(!EXPORT)(async()=>{db=await window.claude?.use?.('db')||null;if(!db)return;try{const s=await db.doc('site/main').get();if(s.exists&&!dirty){load(JSON.parse(s.data().json));if(!$('ed').hidden)form();render()}}catch{}})();
+}
+</script>
+</body></html>
